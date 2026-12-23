@@ -1,5 +1,6 @@
 """Test configuration and control against the observed V10 BLE protocol."""
 
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -21,6 +22,7 @@ from custom_components.paradigm_sub_control import client, config_flow
 from custom_components.paradigm_sub_control.const import (
     AUTOMATIC_ADAPTER,
     CONF_PREFERRED_ADAPTER,
+    CONF_REFRESH_INTERVAL_MINUTES,
     DOMAIN,
 )
 from custom_components.paradigm_sub_control.protocol import (
@@ -250,6 +252,38 @@ async def test_multiple_adapters_are_optional_and_can_be_changed(install, source
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.runtime_data.client.preferred_adapter is None
+
+
+@pytest.mark.asyncio
+async def test_refresh_interval_is_per_subwoofer_and_does_not_delay_commands(install):
+    hass, sub, advertisement = install
+    first = (await add_discovered(hass, advertisement))["result"]
+    second = (
+        await add_discovered(
+            hass, SimpleNamespace(name="SW110|Theatre", address=OTHER_ADDRESS)
+        )
+    )["result"]
+    await hass.async_block_till_done()
+    assert first.runtime_data.update_interval == timedelta(minutes=1)
+    assert second.runtime_data.update_interval == timedelta(minutes=1)
+
+    flow = await hass.config_entries.options.async_init(first.entry_id)
+    assert flow["data_schema"]({})[CONF_REFRESH_INTERVAL_MINUTES] == 1
+    result = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {CONF_REFRESH_INTERVAL_MINUTES: 5}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert first.runtime_data.update_interval == timedelta(minutes=5)
+    assert second.runtime_data.update_interval == timedelta(minutes=1)
+
+    volume = controls(hass)["volume"]
+    sub.writes.clear()
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": volume, "value": -3}, blocking=True
+    )
+    assert sub.writes == ["VOL-3", "VOL?"]
+    assert hass.states.get(volume).state == "-3"
 
 
 def test_preferred_route_and_failover_use_home_assistant_backends(monkeypatch):

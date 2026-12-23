@@ -10,7 +10,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import DeviceError, DeviceState, SubwooferClient
-from .const import DOMAIN
+from .const import (
+    CONF_REFRESH_INTERVAL_MINUTES,
+    DEFAULT_REFRESH_INTERVAL_MINUTES,
+    DOMAIN,
+)
 from .profiles import Setting
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,7 +48,11 @@ class SubwooferCoordinator(DataUpdateCoordinator[DeviceState]):
             _LOGGER,
             config_entry=entry,
             name=entry.title,
-            update_interval=timedelta(seconds=60),
+            update_interval=timedelta(
+                minutes=entry.options.get(
+                    CONF_REFRESH_INTERVAL_MINUTES, DEFAULT_REFRESH_INTERVAL_MINUTES
+                )
+            ),
             always_update=False,
         )
         self.client = client

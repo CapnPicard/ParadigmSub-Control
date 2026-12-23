@@ -13,6 +13,9 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -20,7 +23,15 @@ from homeassistant.helpers.selector import (
 )
 
 from .client import DeviceError, SubwooferClient
-from .const import AUTOMATIC_ADAPTER, CONF_MODEL, CONF_PREFERRED_ADAPTER, DOMAIN
+from .const import (
+    AUTOMATIC_ADAPTER,
+    CONF_MODEL,
+    CONF_PREFERRED_ADAPTER,
+    CONF_REFRESH_INTERVAL_MINUTES,
+    DEFAULT_REFRESH_INTERVAL_MINUTES,
+    DOMAIN,
+    MAX_REFRESH_INTERVAL_MINUTES,
+)
 from .profiles import PROFILES, identify
 
 
@@ -178,20 +189,26 @@ class ParadigmConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ParadigmOptionsFlow(OptionsFlowWithReload):
-    """Configure the preferred adapter without setting up the device again."""
+    """Configure the Bluetooth adapter and refresh interval for this subwoofer."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Save the preference and keep unavailable saved adapters selectable."""
+        """Save device options and keep an unavailable adapter selectable."""
+        errors = {}
+        interval = self.config_entry.options.get(
+            CONF_REFRESH_INTERVAL_MINUTES, DEFAULT_REFRESH_INTERVAL_MINUTES
+        )
         if user_input is not None:
-            options = dict(self.config_entry.options)
-            preferred = user_input[CONF_PREFERRED_ADAPTER]
-            if preferred == AUTOMATIC_ADAPTER:
-                options.pop(CONF_PREFERRED_ADAPTER, None)
-            else:
-                options[CONF_PREFERRED_ADAPTER] = preferred
-            return self.async_create_entry(title="", data=options)
+            interval = user_input[CONF_REFRESH_INTERVAL_MINUTES]
+            if (
+                DEFAULT_REFRESH_INTERVAL_MINUTES
+                <= interval
+                <= MAX_REFRESH_INTERVAL_MINUTES
+            ):
+                return self._save_options(user_input[CONF_PREFERRED_ADAPTER], interval)
+            errors[CONF_REFRESH_INTERVAL_MINUTES] = "invalid_refresh_interval"
+            interval = DEFAULT_REFRESH_INTERVAL_MINUTES
 
         preferred = self.config_entry.options.get(
             CONF_PREFERRED_ADAPTER, AUTOMATIC_ADAPTER
@@ -202,5 +219,30 @@ class ParadigmOptionsFlow(OptionsFlowWithReload):
             name = scanner.name if scanner else preferred
             choices[preferred] = f"{name} (currently unavailable)"
         return self.async_show_form(
-            step_id="init", data_schema=adapter_schema(choices, preferred)
+            step_id="init",
+            errors=errors,
+            data_schema=adapter_schema(choices, preferred).extend(
+                {
+                    vol.Required(
+                        CONF_REFRESH_INTERVAL_MINUTES, default=interval
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=DEFAULT_REFRESH_INTERVAL_MINUTES,
+                            max=MAX_REFRESH_INTERVAL_MINUTES,
+                            mode=NumberSelectorMode.BOX,
+                            unit_of_measurement="min",
+                        )
+                    ),
+                }
+            ),
         )
+
+    def _save_options(self, preferred: str, interval: float) -> ConfigFlowResult:
+        """Store both options for this config entry."""
+        options = dict(self.config_entry.options)
+        options[CONF_REFRESH_INTERVAL_MINUTES] = interval
+        if preferred == AUTOMATIC_ADAPTER:
+            options.pop(CONF_PREFERRED_ADAPTER, None)
+        else:
+            options[CONF_PREFERRED_ADAPTER] = preferred
+        return self.async_create_entry(title="", data=options)

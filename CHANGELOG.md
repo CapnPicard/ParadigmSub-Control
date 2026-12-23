@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+**Do not install. This development release is not ready for regular use.**
+
+- Adds a refresh interval in minutes per subwoofer, with a default of one minute. Commands are sent and read back without waiting for the scheduled refresh.
+
 ## 0.1.6
 
 **Do not install. This development release is not ready for regular use.**

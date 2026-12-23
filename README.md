@@ -32,7 +32,7 @@ Hardware testing so far has been done on the **Paradigm Defiance V10**. The othe
 | Deep bass | Level in dB |
 | Low-pass filter | On or off, cutoff frequency, and filter order |
 
-Home Assistant adds each subwoofer as a separate device and reads its settings about every 60 seconds. After a change, it reads back the affected setting and any related settings. The integration opens the Bluetooth connection for the exchange and closes it as soon as it finishes. Each read request waits up to two seconds for a response.
+Home Assistant adds each subwoofer as a separate device and reads its settings about once a minute by default. You can set the refresh interval in minutes in each subwoofer's integration options. A command starts as soon as the Bluetooth connection is available and reads back the affected setting and related settings before it finishes. The integration closes the Bluetooth connection after each exchange. Each read request waits up to two seconds for a response.
 
 Bluetooth connections and disconnections appear in the subwoofer's Activity and in the integration's debug logs.
 

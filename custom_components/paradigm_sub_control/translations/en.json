@@ -29,8 +29,17 @@
       "init": {
         "title": "Bluetooth connection",
         "description": "Home Assistant can use another adapter if the preferred one is unavailable.",
-        "data": {"preferred_adapter": "Preferred Bluetooth adapter"}
+        "data": {
+          "preferred_adapter": "Preferred Bluetooth adapter",
+          "refresh_interval_minutes": "Refresh interval"
+        },
+        "data_description": {
+          "refresh_interval_minutes": "How often to read this subwoofer's settings. Controls are sent and read back as soon as the Bluetooth connection is available."
+        }
       }
+    },
+    "error": {
+      "invalid_refresh_interval": "Enter a refresh interval from 1 to 1440 minutes."
     }
   },
   "entity": {
