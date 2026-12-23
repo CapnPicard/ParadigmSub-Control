@@ -7,18 +7,18 @@
 
 An independent Home Assistant integration for local Bluetooth control of **Paradigm Defiance and XR subwoofers**, with related **MartinLogan Dynamo and Abyss** models also in scope. Home Assistant discovers supported subwoofers nearby so you can select one by name without entering a MAC address.
 
-The **Paradigm Defiance V10** is the only model implemented in the current release and tested on physical hardware. The other identified models are planned for future releases.
+Hardware testing so far has been done on the **Paradigm Defiance V10**. The other identified models still need to be tested.
 
 ## Models in scope
 
 | Family | Models | Status |
 | --- | --- | --- |
-| Paradigm Defiance V | V10 | Implemented. Bluetooth reads verified on hardware. |
-| Paradigm Defiance V and X | V12, X10, X12, X15 | Planned |
-| Paradigm Defiance S | S10, S12 | Planned |
-| Paradigm XR | XR 11, XR 13 | Planned |
-| MartinLogan Dynamo | 600X, 800X, 1100X, 1600X, 10, 12 | Planned |
-| MartinLogan Abyss | 8, 10 | Planned |
+| Paradigm Defiance V | V10 | Bluetooth reads verified on hardware |
+| Paradigm Defiance V and X | V12, X10, X12, X15 | Testing pending |
+| Paradigm Defiance S | S10, S12 | Testing pending |
+| Paradigm XR | XR 11, XR 13 | Testing pending |
+| MartinLogan Dynamo | 600X, 800X, 1100X, 1600X, 10, 12 | Testing pending |
+| MartinLogan Abyss | 8, 10 | Testing pending |
 
 The XR 15 also appears in the app code. Its compatibility is still unconfirmed.
 
