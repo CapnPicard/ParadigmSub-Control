@@ -20,8 +20,6 @@ Hardware testing so far has been done on the **Paradigm Defiance V10**. The othe
 | MartinLogan Dynamo | 600X, 800X, 1100X, 1600X, 10, 12 | Testing pending |
 | MartinLogan Abyss | 8, 10 | Testing pending |
 
-The XR 15 also appears in the app code. Its compatibility is still unconfirmed.
-
 ## Controls in the current release
 
 | Setting | Home Assistant controls |
