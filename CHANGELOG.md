@@ -1,15 +1,21 @@
-# Journal des changements
+# Changelog
+
+## 0.1.2
+
+**Do not install. This development release is not ready for regular use.**
+
+- Translates the GitHub documentation, repository description, and release notes into English.
 
 ## 0.1.1
 
-**Ne pas installer. Version de développement, pas encore fonctionnelle pour un usage normal.**
+**Do not install. This development release is not ready for regular use.**
 
-- Prépare le suivi des versions dans le Marketplace de Home Assistant via `hacs.json` et GitHub Releases.
-- Ajoute l’avertissement de développement et documente le rafraîchissement des réglages et les connexions Bluetooth.
+- Prepares version tracking in the Home Assistant Marketplace through `hacs.json` and GitHub Releases.
+- Adds the development warning and documents polling and Bluetooth connection behavior.
 
 ## 0.1.0
 
-- Découverte Bluetooth automatique et sélection d’un Defiance V10 à portée sans saisie d’adresse MAC.
-- Volume, modes d’écoute, balayage et fréquence de maintien, ARC, phase, polarité, graves profonds et filtre passe-bas.
-- Confirmation des changements par relecture du caisson et prise en charge de plusieurs appareils indépendants.
-- Interface anglaise et française, icône et archive d’installation manuelle depuis le dépôt privé.
+- Automatically discovers and lets you select a nearby Defiance V10 without entering a MAC address.
+- Adds volume, listening presets, tone sweep and hold frequency, ARC, phase, polarity, deep bass, and low-pass filter controls.
+- Reads settings back to confirm changes and supports multiple subwoofers as separate devices.
+- Includes English and French controls, an icon, and an archive for manual installation from the private repository.

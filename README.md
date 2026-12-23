@@ -1,40 +1,38 @@
 # ParadigmSub Control
 
 > [!WARNING]
-> **Ne pas installer. L’intégration est en développement et n’est pas encore fonctionnelle pour un usage normal.** La version actuelle sert aux essais de développement.
->
-> **Do not install. The integration is still in development and is not ready for regular use.**
+> **Do not install. This integration is still in development and is not ready for regular use.** The current release is for development testing.
 
-<img src="custom_components/paradigm_sub_control/brand/icon.png" width="88" height="88" alt="Icône ParadigmSub Control">
+<img src="custom_components/paradigm_sub_control/brand/icon.png" width="88" height="88" alt="ParadigmSub Control icon">
 
-Intégration Home Assistant indépendante pour piloter le caisson **Paradigm Defiance V10** en Bluetooth local. Home Assistant détecte les caissons à portée. L’installation se fait en sélectionnant le caisson par son nom, sans saisir d’adresse MAC.
+An independent Home Assistant integration for local Bluetooth control of the **Paradigm Defiance V10** subwoofer. Home Assistant discovers nearby subwoofers so you can select one by name without entering a MAC address.
 
-## Distribution et mises à jour
+## Distribution and updates
 
-Le circuit de distribution est préparé pour le **Marketplace de Home Assistant** (Core 2026.11 ou plus récent). Quand l’intégration sera prête, le dépôt pourra être suivi dans **Paramètres → Marketplace → Ajouter à partir d’un lien** avec l’URL de ce dépôt.
+Distribution is configured for the **Home Assistant Marketplace** (Core 2026.11 or later). Once the integration is ready, you will be able to add this repository by URL under **Settings → Marketplace → Add from link**.
 
-Les installations gérées par le Marketplace reçoivent une entité de mise à jour. Les nouvelles versions publiées dans [GitHub Releases](https://github.com/CapnPicard/ParadigmSub-Control/releases) apparaissent dans **Paramètres → Mises à jour** après la vérification du Marketplace. Un redémarrage applique la mise à jour. Les fichiers copiés manuellement ne sont pas suivis automatiquement. [Documentation du Marketplace](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date)
+The Marketplace creates an update entity for each repository it installs. New versions published in [GitHub Releases](https://github.com/CapnPicard/ParadigmSub-Control/releases) appear under **Settings → Updates** after the Marketplace checks for them. Restart Home Assistant to apply an update. Installations copied manually sit outside Marketplace update tracking. [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date)
 
-Pour publier une nouvelle version, augmenter la version dans `manifest.json`, mettre à jour `CHANGELOG.md`, puis publier une release GitHub avec le tag correspondant, par exemple `v0.1.1`. Le Marketplace récupère le dossier `custom_components/paradigm_sub_control` de la version publiée.
+To publish a new version, bump the version in `manifest.json`, update `CHANGELOG.md`, and publish a GitHub release with the matching tag, such as `v0.1.2`. The Marketplace retrieves `custom_components/paradigm_sub_control` from the published version.
 
-## Réglages du V10
+## V10 controls
 
-| Réglage | Commandes Home Assistant |
+| Setting | Home Assistant controls |
 | --- | --- |
-| Volume | Niveau en dB |
-| Préréglages | Musique, Cinéma et Nuit |
-| Balayage de fréquences | Arrêt, balayage, maintien à une fréquence choisie |
-| Anthem Room Correction | Activation ou désactivation de la correction enregistrée |
-| Phase et polarité | Angle en degrés, polarité normale ou inversée |
-| Graves profonds | Niveau en dB |
-| Filtre passe-bas | Activation, fréquence et ordre du filtre |
+| Volume | Level in dB |
+| Listening presets | Music, Movie, and Night |
+| Tone sweep | Off, sweep, or hold at a selected frequency |
+| Anthem Room Correction | Turn the saved correction on or off |
+| Phase and polarity | Phase in degrees, with normal or inverted polarity |
+| Deep bass | Level in dB |
+| Low-pass filter | On or off, cutoff frequency, and filter order |
 
-Chaque caisson est ajouté comme appareil distinct. Home Assistant relit les réglages environ toutes les 60 secondes. Après une modification, il relit le réglage visé et les réglages associés. La connexion Bluetooth est ouverte pour l’échange, puis fermée aussitôt. Chaque requête de lecture attend une réponse jusqu’à deux secondes.
+Home Assistant adds each subwoofer as a separate device and reads its settings about every 60 seconds. After a change, it reads back the affected setting and any related settings. The integration opens the Bluetooth connection for the exchange and closes it as soon as it finishes. Each read request waits up to two seconds for a response.
 
-## Compatibilité
+## Compatibility
 
-Le **Defiance V10** est le modèle utilisé pour les essais. Les lectures des onze réglages ont été vérifiées sur le matériel avec le micrologiciel `0.2.7268`. Les écritures et la découverte ont été testées avec du Bluetooth simulé. La validation complète sur une installation réelle reste à faire.
+The **Defiance V10** is the test model. All eleven settings were read from a physical V10 running firmware `0.2.7268`. Writes and discovery were tested with simulated Bluetooth. End-to-end validation on a live Home Assistant installation is pending.
 
-Les profils de modèles permettent d’ajouter les Defiance V12, X10, X12, X15, S10, S12, XR 11 et XR 13 au fil des validations. Les profils MartinLogan Dynamo et Abyss relevés dans la bibliothèque de l’application constituent des cibles de compatibilité supplémentaires. Chaque ajout reçoit une nouvelle version et une entrée dans le [journal des changements](CHANGELOG.md).
+The model profiles allow for future support of the Defiance V12, X10, X12, X15, S10, S12, XR 11, and XR 13 as each model is validated. MartinLogan Dynamo and Abyss profiles identified in the app library are additional compatibility targets. Each addition gets its own version and a [changelog](CHANGELOG.md) entry.
 
-[Documentation Paradigm Defiance V10](https://www.paradigm.com/en/ported/defiance-v10) · [Bluetooth dans Home Assistant](https://www.home-assistant.io/integrations/bluetooth/)
+[Paradigm Defiance V10 documentation](https://www.paradigm.com/en/ported/defiance-v10) · [Bluetooth in Home Assistant](https://www.home-assistant.io/integrations/bluetooth/)
