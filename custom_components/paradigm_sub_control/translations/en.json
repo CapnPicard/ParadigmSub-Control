@@ -9,7 +9,8 @@
       },
       "confirm": {
         "title": "Add subwoofer",
-        "description": "Add {name} and check its Bluetooth connection?"
+        "description": "Add {name} and check its Bluetooth connection?",
+        "data": {"preferred_adapter": "Preferred Bluetooth adapter"}
       }
     },
     "error": {
@@ -21,6 +22,15 @@
       "cannot_connect": "The subwoofer is temporarily out of reach. Try adding it again when it is visible.",
       "no_devices_found": "No supported subwoofers detected. Check that the subwoofer is nearby and available over Bluetooth.",
       "unsupported_device": "This subwoofer model is not supported."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bluetooth connection",
+        "description": "Home Assistant can use another adapter if the preferred one is unavailable.",
+        "data": {"preferred_adapter": "Preferred Bluetooth adapter"}
+      }
     }
   },
   "entity": {

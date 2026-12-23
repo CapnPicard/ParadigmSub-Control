@@ -7,12 +7,14 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from bleak import BleakError
-from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
+from bleak.backends.device import BLEDevice
+from bleak_retry_connector import establish_connection
+from habluetooth.usage import HaBleakClientWithServiceCache
 from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry
 
-from .const import DOMAIN
+from .const import AUTOMATIC_ADAPTER, DOMAIN
 from .profiles import Profile, Setting
 from .protocol import (
     CHARACTERISTIC_UUID,
@@ -33,6 +35,66 @@ class DeviceError(Exception):
     """The subwoofer could not be reached or queried."""
 
 
+class PreferredAdapterClient(HaBleakClientWithServiceCache):
+    """Choose a preferred scanner while retaining HA's backend and slot handling."""
+
+    def __init__(self, device: BLEDevice, *, preferred_adapter: str, **kwargs) -> None:
+        super().__init__(device, **kwargs)
+        self._target_address = device.address
+        self._preferred_adapter = preferred_adapter
+        self._tried_preferred = False
+
+    async def connect(self, **kwargs) -> None:
+        """Report adapter I/O failures to the connection retry helper."""
+        try:
+            await super().connect(**kwargs)
+        except OSError as err:
+            raise BleakError(str(err)) from err
+
+    def _async_get_best_available_backend_and_device(self, manager):
+        # The HA wrapper normally reselects the route from the address, even
+        # when passed a scanner-specific BLEDevice. Keep the override per client.
+        candidates = manager.async_scanner_devices_by_address(
+            self._target_address, True
+        )
+        if not self._tried_preferred:
+            for item in candidates:
+                if item.scanner.source != self._preferred_adapter:
+                    continue
+                if backend := self._async_get_backend_for_ble_device(
+                    manager, item.scanner, item.ble_device
+                ):
+                    self._tried_preferred = True
+                    return backend
+                break
+        else:
+            # The retry connector calls this again after a connection failure.
+            alternatives = sorted(
+                (
+                    item
+                    for item in candidates
+                    if item.scanner.source != self._preferred_adapter
+                ),
+                key=lambda item: item.advertisement.rssi,
+                reverse=True,
+            )
+            rssi_diff = (
+                alternatives[0].advertisement.rssi - alternatives[1].advertisement.rssi
+                if len(alternatives) > 1
+                else 0
+            )
+            for item in sorted(
+                alternatives,
+                key=lambda item: item.score_connection_path(rssi_diff),
+                reverse=True,
+            ):
+                if backend := self._async_get_backend_for_ble_device(
+                    manager, item.scanner, item.ble_device
+                ):
+                    return backend
+        return super()._async_get_best_available_backend_and_device(manager)
+
+
 @dataclass(frozen=True, slots=True)
 class DeviceState:
     """Settings reported by the subwoofer."""
@@ -44,7 +106,7 @@ class DeviceState:
 class Session:
     """Send requests and collect framed indications from one connection."""
 
-    def __init__(self, client: BleakClientWithServiceCache) -> None:
+    def __init__(self, client: HaBleakClientWithServiceCache) -> None:
         self.client = client
         self._buffer = FrameBuffer()
         self._pending: tuple[str, asyncio.Future[str]] | None = None
@@ -84,10 +146,17 @@ class Session:
 class SubwooferClient:
     """Connect via whichever connectable adapter Home Assistant selects."""
 
-    def __init__(self, hass: HomeAssistant, address: str, profile: Profile) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        address: str,
+        profile: Profile,
+        preferred_adapter: str | None = None,
+    ) -> None:
         self.hass = hass
         self.address = address
         self.profile = profile
+        self.preferred_adapter = preferred_adapter
         self._lock = asyncio.Lock()
 
     async def _log_connection(self, message: str) -> None:
@@ -120,11 +189,18 @@ class SubwooferClient:
                 raise DeviceError("No connectable BLE advertisement for the subwoofer")
             client = None
             try:
+                preferred = self.preferred_adapter
+                client_class = HaBleakClientWithServiceCache
+                kwargs = {}
+                if preferred and preferred != AUTOMATIC_ADAPTER:
+                    client_class = PreferredAdapterClient
+                    kwargs = {"preferred_adapter": preferred}
                 client = await establish_connection(
-                    BleakClientWithServiceCache,
+                    client_class,
                     device,
                     self.profile.model,
                     max_attempts=2,
+                    **kwargs,
                 )
                 await self._log_connection("Bluetooth connected")
                 service = client.services.get_service(SERVICE_UUID)

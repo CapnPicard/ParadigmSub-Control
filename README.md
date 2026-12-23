@@ -36,6 +36,8 @@ Home Assistant adds each subwoofer as a separate device and reads its settings a
 
 Bluetooth connections and disconnections appear in the subwoofer's Activity and in the integration's debug logs.
 
+Home Assistant selects the Bluetooth adapter automatically by default. If multiple adapters or proxies can reach the subwoofer during setup, you can select a preferred one. You can change this in the integration options. Another adapter can take over if the preferred connection is unavailable.
+
 ## Testing status
 
 The **Defiance V10** is the test model. All eleven settings were read from a physical V10 running firmware `0.2.7268`. Writes and discovery were tested with simulated Bluetooth. End-to-end validation on a live Home Assistant installation is pending.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+**Do not install. This development release is not ready for regular use.**
+
+- Adds an optional preferred Bluetooth adapter at setup and in the integration options. Automatic selection is the default, and another adapter can take over if the preferred route is unavailable.
+
 ## 0.1.5
 
 **Do not install. This development release is not ready for regular use.**
