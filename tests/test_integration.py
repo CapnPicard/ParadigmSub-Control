@@ -11,7 +11,7 @@ from homeassistant.config_entries import ConfigEntries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry
+from homeassistant.helpers import entity_registry, translation
 
 from custom_components.paradigm_sub_control import client, config_flow
 from custom_components.paradigm_sub_control.const import DOMAIN
@@ -181,6 +181,29 @@ async def test_manual_flow_offers_devices_without_entering_an_address(install):
 
 
 @pytest.mark.asyncio
+async def test_select_labels_fall_back_to_english_in_french(install):
+    hass, _, _ = install
+    labels = await translation.async_get_translations(hass, "fr", "entity", {DOMAIN})
+    prefix = f"component.{DOMAIN}.entity.select."
+    assert {
+        key.removeprefix(prefix): value
+        for key, value in labels.items()
+        if key.startswith(prefix) and ".state." in key
+    } == {
+        "listening_mode.state.music": "Music",
+        "listening_mode.state.movie": "Movie",
+        "listening_mode.state.night": "Night",
+        "sweep_mode.state.off": "Off",
+        "sweep_mode.state.sweep": "Sweep",
+        "sweep_mode.state.hold": "Hold frequency",
+        "polarity.state.normal": "Normal",
+        "polarity.state.inverted": "Inverted",
+        "low_pass_order.state.third": "Third order",
+        "low_pass_order.state.fourth": "Fourth order",
+    }
+
+
+@pytest.mark.asyncio
 async def test_services_set_and_confirm_device_values(install):
     hass, sub, advertisement = install
     await add_discovered(hass, advertisement)
@@ -198,6 +221,22 @@ async def test_services_set_and_confirm_device_values(install):
             "night",
         ),
         ("select", "select_option", "sweep_mode", {"option": "hold"}, "TSS2", "hold"),
+        (
+            "select",
+            "select_option",
+            "polarity",
+            {"option": "inverted"},
+            "POL1",
+            "inverted",
+        ),
+        (
+            "select",
+            "select_option",
+            "low_pass_order",
+            {"option": "fourth"},
+            "LPO4",
+            "fourth",
+        ),
         ("switch", "turn_on", "arc", {}, "ARCEN1", "on"),
     ):
         entity_id = device_controls[key]

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+**Do not install. This development release is not ready for regular use.**
+
+- Displays integration controls and their options in English, including on Home Assistant profiles set to French.
+
 ## 0.1.3
 
 **Do not install. This development release is not ready for regular use.**
