@@ -36,3 +36,7 @@ The **Defiance V10** is the test model. All eleven settings were read from a phy
 The model profiles allow for future support of the Defiance V12, X10, X12, X15, S10, S12, XR 11, and XR 13 as each model is validated. MartinLogan Dynamo and Abyss profiles identified in the app library are additional compatibility targets. Each addition gets its own version and a [changelog](CHANGELOG.md) entry.
 
 [Paradigm Defiance V10 documentation](https://www.paradigm.com/en/ported/defiance-v10) · [Bluetooth in Home Assistant](https://www.home-assistant.io/integrations/bluetooth/)
+
+## Contributors
+
+[CapnPicard](https://github.com/CapnPicard) — Lead contributor.

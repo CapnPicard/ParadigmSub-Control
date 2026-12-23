@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+**Do not install. This development release is not ready for regular use.**
+
+- Credits CapnPicard as the lead contributor.
+
 ## 0.1.2
 
 **Do not install. This development release is not ready for regular use.**
