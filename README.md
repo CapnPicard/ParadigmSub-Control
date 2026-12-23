@@ -7,14 +7,6 @@
 
 An independent Home Assistant integration for local Bluetooth control of the **Paradigm Defiance V10** subwoofer. Home Assistant discovers nearby subwoofers so you can select one by name without entering a MAC address.
 
-## Distribution and updates
-
-Distribution is configured for the **Home Assistant Marketplace** (Core 2026.11 or later). Once the integration is ready, you will be able to add this repository by URL under **Settings → Marketplace → Add from link**.
-
-The Marketplace creates an update entity for each repository it installs. New versions published in [GitHub Releases](https://github.com/CapnPicard/ParadigmSub-Control/releases) appear under **Settings → Updates** after the Marketplace checks for them. Restart Home Assistant to apply an update. Installations copied manually sit outside Marketplace update tracking. [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date)
-
-To publish a new version, bump the version in `manifest.json`, update `CHANGELOG.md`, and publish a GitHub release with the matching tag, such as `v0.1.2`. The Marketplace retrieves `custom_components/paradigm_sub_control` from the published version.
-
 ## V10 controls
 
 | Setting | Home Assistant controls |
