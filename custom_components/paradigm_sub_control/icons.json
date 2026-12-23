@@ -1,0 +1,21 @@
+{
+  "entity": {
+    "number": {
+      "volume": {"default": "mdi:volume-high"},
+      "sweep_frequency": {"default": "mdi:sine-wave"},
+      "phase": {"default": "mdi:angle-acute"},
+      "deep_bass": {"default": "mdi:speaker"},
+      "low_pass_frequency": {"default": "mdi:tune-vertical"}
+    },
+    "select": {
+      "listening_mode": {"default": "mdi:music-note"},
+      "sweep_mode": {"default": "mdi:sine-wave"},
+      "polarity": {"default": "mdi:swap-horizontal"},
+      "low_pass_order": {"default": "mdi:tune-vertical"}
+    },
+    "switch": {
+      "arc": {"default": "mdi:tune"},
+      "low_pass_enabled": {"default": "mdi:tune-vertical"}
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Choisir un caisson de basses",
+        "description": "Sélectionnez un caisson détecté par Home Assistant.",
+        "data": {"address": "Caisson détecté"}
+      },
+      "confirm": {
+        "title": "Ajouter le caisson",
+        "description": "Ajouter {name} et vérifier sa connexion Bluetooth ?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de lire le caisson. Vérifiez qu’il est accessible en Bluetooth et fermez l’application mobile si elle est connectée."
+    },
+    "abort": {
+      "already_configured": "Ce caisson est déjà configuré.",
+      "already_in_progress": "La configuration de ce caisson est déjà en cours.",
+      "cannot_connect": "Le caisson est temporairement hors de portée. Réessayez quand il est détecté.",
+      "no_devices_found": "Aucun caisson compatible détecté. Vérifiez que le caisson est à portée et accessible en Bluetooth.",
+      "unsupported_device": "Ce modèle de caisson n’est pas pris en charge."
+    }
+  },
+  "entity": {
+    "number": {
+      "volume": {"name": "Volume"},
+      "sweep_frequency": {"name": "Fréquence de maintien du balayage"},
+      "phase": {"name": "Phase"},
+      "deep_bass": {"name": "Niveau des graves profonds"},
+      "low_pass_frequency": {"name": "Fréquence du filtre passe-bas"}
+    },
+    "select": {
+      "listening_mode": {
+        "name": "Mode d’écoute",
+        "state": {"music": "Musique", "movie": "Cinéma", "night": "Nuit"}
+      },
+      "sweep_mode": {
+        "name": "Balayage de fréquences",
+        "state": {"off": "Arrêt", "sweep": "Balayage", "hold": "Maintien de la fréquence"}
+      },
+      "polarity": {
+        "name": "Polarité",
+        "state": {"normal": "Normale", "inverted": "Inversée"}
+      },
+      "low_pass_order": {
+        "name": "Ordre du filtre passe-bas",
+        "state": {"third": "Troisième ordre", "fourth": "Quatrième ordre"}
+      }
+    },
+    "switch": {
+      "arc": {"name": "Correction acoustique ARC"},
+      "low_pass_enabled": {"name": "Filtre passe-bas"}
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Impossible de confirmer le réglage. Vérifiez la connexion Bluetooth et la position App du sélecteur Setting Control du caisson."
+    },
+    "value_not_confirmed": {
+      "message": "Le caisson indique une autre valeur. Vérifiez que son sélecteur Setting Control est sur App."
+    }
+  }
+}

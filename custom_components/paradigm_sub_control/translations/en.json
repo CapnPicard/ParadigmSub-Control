@@ -1,0 +1,65 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Choose a subwoofer",
+        "description": "Select a subwoofer detected by Home Assistant.",
+        "data": {"address": "Discovered subwoofer"}
+      },
+      "confirm": {
+        "title": "Add subwoofer",
+        "description": "Add {name} and check its Bluetooth connection?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read the subwoofer. Make sure it is available over Bluetooth and close the mobile app if it is connected."
+    },
+    "abort": {
+      "already_configured": "This subwoofer is already configured.",
+      "already_in_progress": "This subwoofer is already being configured.",
+      "cannot_connect": "The subwoofer is temporarily out of reach. Try adding it again when it is visible.",
+      "no_devices_found": "No supported subwoofers detected. Check that the subwoofer is nearby and available over Bluetooth.",
+      "unsupported_device": "This subwoofer model is not supported."
+    }
+  },
+  "entity": {
+    "number": {
+      "volume": {"name": "Volume"},
+      "sweep_frequency": {"name": "Sweep hold frequency"},
+      "phase": {"name": "Phase"},
+      "deep_bass": {"name": "Deep bass level"},
+      "low_pass_frequency": {"name": "Low-pass frequency"}
+    },
+    "select": {
+      "listening_mode": {
+        "name": "Listening mode",
+        "state": {"music": "Music", "movie": "Movie", "night": "Night"}
+      },
+      "sweep_mode": {
+        "name": "Tone sweep",
+        "state": {"off": "Off", "sweep": "Sweep", "hold": "Hold frequency"}
+      },
+      "polarity": {
+        "name": "Polarity",
+        "state": {"normal": "Normal", "inverted": "Inverted"}
+      },
+      "low_pass_order": {
+        "name": "Low-pass filter order",
+        "state": {"third": "Third order", "fourth": "Fourth order"}
+      }
+    },
+    "switch": {
+      "arc": {"name": "Anthem Room Correction"},
+      "low_pass_enabled": {"name": "Low-pass filter"}
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Could not confirm the setting. Check the subwoofer's Bluetooth connection and make sure Setting Control is set to App."
+    },
+    "value_not_confirmed": {
+      "message": "The subwoofer reported a different value. Check that Setting Control is set to App."
+    }
+  }
+}
