@@ -7,3 +7,8 @@ dist/
 *.apk
 *.xapk
 *.upd
+*.pcap
+*.pcapng
+*.log
+.env
+.env.*

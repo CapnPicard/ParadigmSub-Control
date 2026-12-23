@@ -1,19 +1,21 @@
 # ParadigmSub Control
 
+> [!WARNING]
+> **Ne pas installer. L’intégration est en développement et n’est pas encore fonctionnelle pour un usage normal.** La version actuelle sert aux essais de développement.
+>
+> **Do not install. The integration is still in development and is not ready for regular use.**
+
 <img src="custom_components/paradigm_sub_control/brand/icon.png" width="88" height="88" alt="Icône ParadigmSub Control">
 
 Intégration Home Assistant indépendante pour piloter le caisson **Paradigm Defiance V10** en Bluetooth local. Home Assistant détecte les caissons à portée. L’installation se fait en sélectionnant le caisson par son nom, sans saisir d’adresse MAC.
 
-## Installation depuis ce dépôt privé
+## Distribution et mises à jour
 
-1. Connectez-vous à GitHub avec un compte ayant accès au dépôt et téléchargez l’archive d’installation depuis les [releases](https://github.com/CapnPicard/ParadigmSub-Control/releases).
-2. Extrayez l’archive et copiez son dossier `custom_components/paradigm_sub_control` dans le répertoire de configuration de Home Assistant. Sur Home Assistant OS, le manifeste doit se retrouver à `/config/custom_components/paradigm_sub_control/manifest.json`.
-3. Redémarrez Home Assistant et ouvrez **Paramètres → Appareils et services**. Acceptez le caisson détecté ou ouvrez **Ajouter une intégration → ParadigmSub Control** pour voir les caissons à portée.
-4. Pour les mises à jour, remplacez le dossier de l’intégration par celui de la nouvelle version, puis redémarrez Home Assistant.
+Le circuit de distribution est préparé pour le **Marketplace de Home Assistant** (Core 2026.11 ou plus récent). Quand l’intégration sera prête, le dépôt pourra être suivi dans **Paramètres → Marketplace → Ajouter à partir d’un lien** avec l’URL de ce dépôt.
 
-Le dépôt peut rester privé. L’accès GitHub sert au téléchargement de l’archive. Home Assistant communique ensuite directement avec le caisson. [HACS ne prend pas en charge les dépôts privés](https://www.hacs.xyz/docs/faq/private_repositories/).
+Les installations gérées par le Marketplace reçoivent une entité de mise à jour. Les nouvelles versions publiées dans [GitHub Releases](https://github.com/CapnPicard/ParadigmSub-Control/releases) apparaissent dans **Paramètres → Mises à jour** après la vérification du Marketplace. Un redémarrage applique la mise à jour. Les fichiers copiés manuellement ne sont pas suivis automatiquement. [Documentation du Marketplace](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date)
 
-Il faut un adaptateur Bluetooth utilisable par Home Assistant ou un proxy Bluetooth avec connexions actives. Placez le sélecteur **Setting Control** du V10 sur **App** pour contrôler le caisson. Si la connexion est occupée, quittez l’application mobile avant de réessayer.
+Pour publier une nouvelle version, augmenter la version dans `manifest.json`, mettre à jour `CHANGELOG.md`, puis publier une release GitHub avec le tag correspondant, par exemple `v0.1.1`. Le Marketplace récupère le dossier `custom_components/paradigm_sub_control` de la version publiée.
 
 ## Réglages du V10
 
@@ -27,11 +29,11 @@ Il faut un adaptateur Bluetooth utilisable par Home Assistant ou un proxy Blueto
 | Graves profonds | Niveau en dB |
 | Filtre passe-bas | Activation, fréquence et ordre du filtre |
 
-Chaque caisson est ajouté comme appareil distinct. Les réglages sont relus une fois par minute et après un changement envoyé par Home Assistant. L’intégration libère la connexion Bluetooth après chaque échange.
+Chaque caisson est ajouté comme appareil distinct. Home Assistant relit les réglages environ toutes les 60 secondes. Après une modification, il relit le réglage visé et les réglages associés. La connexion Bluetooth est ouverte pour l’échange, puis fermée aussitôt. Chaque requête de lecture attend une réponse jusqu’à deux secondes.
 
 ## Compatibilité
 
-La version 0.1.0 propose le **Defiance V10**. Les requêtes de lecture des onze réglages ont été vérifiées sur un V10 avec le micrologiciel `0.2.7268`. Les écritures et la découverte sont testées avec des réponses simulées.
+Le **Defiance V10** est le modèle utilisé pour les essais. Les lectures des onze réglages ont été vérifiées sur le matériel avec le micrologiciel `0.2.7268`. Les écritures et la découverte ont été testées avec du Bluetooth simulé. La validation complète sur une installation réelle reste à faire.
 
 Les profils de modèles permettent d’ajouter les Defiance V12, X10, X12, X15, S10, S12, XR 11 et XR 13 au fil des validations. Les profils MartinLogan Dynamo et Abyss relevés dans la bibliothèque de l’application constituent des cibles de compatibilité supplémentaires. Chaque ajout reçoit une nouvelle version et une entrée dans le [journal des changements](CHANGELOG.md).
 
