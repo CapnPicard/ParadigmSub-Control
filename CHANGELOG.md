@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+**Do not install. This development release is not ready for regular use.**
+
+- Labels new Bluetooth Activity entries with the subwoofer's device name.
+
 ## 0.1.7
 
 **Do not install. This development release is not ready for regular use.**

@@ -17,6 +17,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ParadigmConfigEntry) -> 
         entry.data[CONF_ADDRESS],
         profile,
         entry.options.get(CONF_PREFERRED_ADAPTER),
+        config_entry_id=entry.entry_id,
     )
     coordinator = SubwooferCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()

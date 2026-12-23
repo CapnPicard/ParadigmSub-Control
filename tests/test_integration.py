@@ -10,20 +10,20 @@ from bleak.backends.device import BLEDevice
 from bleak.exc import BleakError
 from habluetooth import wrappers
 from homeassistant import bootstrap, loader
-from homeassistant.components.logbook.const import EVENT_LOGBOOK_ENTRY
 from homeassistant.components.logbook.services import async_setup_services
 from homeassistant.config_entries import ConfigEntries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry, translation
+from homeassistant.helpers import device_registry, entity_registry, translation
 
-from custom_components.paradigm_sub_control import client, config_flow
+from custom_components.paradigm_sub_control import client, config_flow, logbook
 from custom_components.paradigm_sub_control.const import (
     AUTOMATIC_ADAPTER,
     CONF_PREFERRED_ADAPTER,
     CONF_REFRESH_INTERVAL_MINUTES,
     DOMAIN,
+    EVENT_BLUETOOTH_ACTIVITY,
 )
 from custom_components.paradigm_sub_control.protocol import (
     CHARACTERISTIC_UUID,
@@ -180,15 +180,24 @@ async def test_bluetooth_session_appears_in_device_activity(install):
     async_setup_services(hass)
 
     entries = []
-    hass.bus.async_listen(EVENT_LOGBOOK_ENTRY, lambda event: entries.append(event.data))
+    hass.bus.async_listen(EVENT_BLUETOOTH_ACTIVITY, entries.append)
     await result["result"].runtime_data.async_refresh()
     await hass.async_block_till_done()
 
-    assert [entry["message"] for entry in entries] == [
+    register = Mock()
+    logbook.async_describe_events(hass, register)
+    domain, event_type, describe = register.call_args.args
+    assert (domain, event_type) == (DOMAIN, EVENT_BLUETOOTH_ACTIVITY)
+    assert [describe(event)["message"] for event in entries] == [
         "Bluetooth connected",
         "Bluetooth disconnected",
     ]
-    assert all(entry["entity_id"] == controls(hass)["volume"] for entry in entries)
+    (device,) = device_registry.async_entries_for_config_entry(
+        device_registry.async_get(hass), result["result"].entry_id
+    )
+    assert all(event.data["device_id"] == device.id for event in entries)
+    assert all(describe(event)["name"] == "Basement" for event in entries)
+    assert all("entity_id" not in describe(event) for event in entries)
 
 
 @pytest.mark.asyncio

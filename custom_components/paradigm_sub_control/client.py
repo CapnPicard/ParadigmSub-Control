@@ -12,9 +12,9 @@ from bleak_retry_connector import establish_connection
 from habluetooth.usage import HaBleakClientWithServiceCache
 from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry
+from homeassistant.helpers import device_registry
 
-from .const import AUTOMATIC_ADAPTER, DOMAIN
+from .const import AUTOMATIC_ADAPTER, DOMAIN, EVENT_BLUETOOTH_ACTIVITY
 from .profiles import Profile, Setting
 from .protocol import (
     CHARACTERISTIC_UUID,
@@ -152,29 +152,41 @@ class SubwooferClient:
         address: str,
         profile: Profile,
         preferred_adapter: str | None = None,
+        *,
+        config_entry_id: str | None = None,
     ) -> None:
         self.hass = hass
         self.address = address
         self.profile = profile
         self.preferred_adapter = preferred_adapter
+        self._config_entry_id = config_entry_id
         self._lock = asyncio.Lock()
 
-    async def _log_connection(self, message: str) -> None:
+    def _log_connection(self, message: str) -> None:
         """Record the Bluetooth transition under the subwoofer's activity."""
         _LOGGER.debug("%s: %s", self.profile.model, message)
-        if not self.hass.services.has_service("logbook", "log"):
+        if self._config_entry_id is None or not self.hass.services.has_service(
+            "logbook", "log"
+        ):
             return
-        entity_id = entity_registry.async_get(self.hass).async_get_entity_id(
-            "number", DOMAIN, f"{self.address}_volume"
+        devices = device_registry.async_entries_for_config_entry(
+            device_registry.async_get(self.hass), self._config_entry_id
         )
-        if entity_id is not None:
-            await self.hass.services.async_call(
-                "logbook",
-                "log",
+        device = next(
+            (
+                device
+                for device in devices
+                if (DOMAIN, self.address) in device.identifiers
+            ),
+            None,
+        )
+        if device is not None:
+            self.hass.bus.async_fire(
+                EVENT_BLUETOOTH_ACTIVITY,
                 {
                     "name": self.profile.model,
                     "message": message,
-                    "entity_id": entity_id,
+                    "device_id": device.id,
                 },
             )
 
@@ -202,7 +214,7 @@ class SubwooferClient:
                     max_attempts=2,
                     **kwargs,
                 )
-                await self._log_connection("Bluetooth connected")
+                self._log_connection("Bluetooth connected")
                 service = client.services.get_service(SERVICE_UUID)
                 characteristic = (
                     service.get_characteristic(CHARACTERISTIC_UUID) if service else None
@@ -228,7 +240,7 @@ class SubwooferClient:
                             "Could not disconnect cleanly from %s", self.profile.model
                         )
                 if client is not None and not client.is_connected:
-                    await self._log_connection("Bluetooth disconnected")
+                    self._log_connection("Bluetooth disconnected")
 
     async def probe(self) -> None:
         """Confirm the device with a read before creating its config entry."""
