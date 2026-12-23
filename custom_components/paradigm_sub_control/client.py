@@ -10,7 +10,9 @@ from bleak import BleakError
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry
 
+from .const import DOMAIN
 from .profiles import Profile, Setting
 from .protocol import (
     CHARACTERISTIC_UUID,
@@ -88,6 +90,25 @@ class SubwooferClient:
         self.profile = profile
         self._lock = asyncio.Lock()
 
+    async def _log_connection(self, message: str) -> None:
+        """Record the Bluetooth transition under the subwoofer's activity."""
+        _LOGGER.debug("%s: %s", self.profile.model, message)
+        if not self.hass.services.has_service("logbook", "log"):
+            return
+        entity_id = entity_registry.async_get(self.hass).async_get_entity_id(
+            "number", DOMAIN, f"{self.address}_volume"
+        )
+        if entity_id is not None:
+            await self.hass.services.async_call(
+                "logbook",
+                "log",
+                {
+                    "name": self.profile.model,
+                    "message": message,
+                    "entity_id": entity_id,
+                },
+            )
+
     @asynccontextmanager
     async def _session(self) -> AsyncIterator[Session]:
         """Resolve the device, enable indications, then disconnect on exit."""
@@ -105,6 +126,7 @@ class SubwooferClient:
                     self.profile.model,
                     max_attempts=2,
                 )
+                await self._log_connection("Bluetooth connected")
                 service = client.services.get_service(SERVICE_UUID)
                 characteristic = (
                     service.get_characteristic(CHARACTERISTIC_UUID) if service else None
@@ -127,8 +149,10 @@ class SubwooferClient:
                             await client.disconnect()
                     except (BleakError, OSError, TimeoutError):
                         _LOGGER.debug(
-                            "Could not disconnect cleanly from %s", self.address
+                            "Could not disconnect cleanly from %s", self.profile.model
                         )
+                if client is not None and not client.is_connected:
+                    await self._log_connection("Bluetooth disconnected")
 
     async def probe(self) -> None:
         """Confirm the device with a read before creating its config entry."""

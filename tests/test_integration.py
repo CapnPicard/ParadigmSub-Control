@@ -7,6 +7,8 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from bleak.exc import BleakError
 from homeassistant import bootstrap, loader
+from homeassistant.components.logbook.const import EVENT_LOGBOOK_ENTRY
+from homeassistant.components.logbook.services import async_setup_services
 from homeassistant.config_entries import ConfigEntries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -157,6 +159,25 @@ async def test_discovery_registers_all_v10_controls(install):
     assert hass.states.get(device_controls["arc"]).state == "off"
     assert all(command.endswith("?") for command in sub.writes)
     assert not sub.is_connected
+
+
+@pytest.mark.asyncio
+async def test_bluetooth_session_appears_in_device_activity(install):
+    hass, _, advertisement = install
+    result = await add_discovered(hass, advertisement)
+    await hass.async_block_till_done()
+    async_setup_services(hass)
+
+    entries = []
+    hass.bus.async_listen(EVENT_LOGBOOK_ENTRY, lambda event: entries.append(event.data))
+    await result["result"].runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert [entry["message"] for entry in entries] == [
+        "Bluetooth connected",
+        "Bluetooth disconnected",
+    ]
+    assert all(entry["entity_id"] == controls(hass)["volume"] for entry in entries)
 
 
 @pytest.mark.asyncio

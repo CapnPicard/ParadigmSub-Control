@@ -34,6 +34,8 @@ Hardware testing so far has been done on the **Paradigm Defiance V10**. The othe
 
 Home Assistant adds each subwoofer as a separate device and reads its settings about every 60 seconds. After a change, it reads back the affected setting and any related settings. The integration opens the Bluetooth connection for the exchange and closes it as soon as it finishes. Each read request waits up to two seconds for a response.
 
+Bluetooth connections and disconnections appear in the subwoofer's Activity and in the integration's debug logs.
+
 ## Testing status
 
 The **Defiance V10** is the test model. All eleven settings were read from a physical V10 running firmware `0.2.7268`. Writes and discovery were tested with simulated Bluetooth. End-to-end validation on a live Home Assistant installation is pending.

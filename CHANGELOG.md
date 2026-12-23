@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+**Do not install. This development release is not ready for regular use.**
+
+- Records Bluetooth connections and disconnections in the subwoofer's Home Assistant Activity and in the integration's debug logs.
+
 ## 0.1.4
 
 **Do not install. This development release is not ready for regular use.**
