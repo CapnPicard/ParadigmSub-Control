@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10
+
+**Do not install. This development release is not ready for regular use.**
+
+- Discloses the use of OpenAI Codex in the README.
+
 ## 0.1.9
 
 **Do not install. This development release is not ready for regular use.**

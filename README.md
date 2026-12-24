@@ -3,6 +3,8 @@
 > [!WARNING]
 > **Do not install. This integration is still in development and is not ready for regular use.** The current release is for development testing.
 
+**AI disclosure** — This integration was developed with OpenAI Codex, an AI coding assistant, under the direction of CapnPicard.
+
 <img src="custom_components/paradigm_sub_control/brand/icon.png" width="88" height="88" alt="ParadigmSub Control icon">
 
 An independent Home Assistant integration for local Bluetooth control of **Paradigm Defiance and XR subwoofers**, with related **MartinLogan Dynamo and Abyss** models also in scope. Home Assistant discovers supported subwoofers nearby so you can select one by name without entering a MAC address.
