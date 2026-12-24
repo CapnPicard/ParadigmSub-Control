@@ -49,3 +49,7 @@ Each model addition gets its own version and a [changelog](CHANGELOG.md) entry.
 ## Contributors
 
 [CapnPicard](https://github.com/CapnPicard) — Lead contributor.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

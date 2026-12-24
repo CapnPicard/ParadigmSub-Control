@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+**Do not install. This development release is not ready for regular use.**
+
+- Adds the MIT License to the project.
+
 ## 0.1.8
 
 **Do not install. This development release is not ready for regular use.**
