@@ -8,6 +8,8 @@ An independent Home Assistant integration for local Bluetooth control of **Parad
 
 Hardware testing so far has been done on the **Paradigm Defiance V10**. The other identified models still need to be tested.
 
+![Defiance V10 controls and Bluetooth connection activity in Home Assistant](docs/images/home-assistant-controls.png)
+
 ## Models in scope
 
 | Family | Models | Status |
