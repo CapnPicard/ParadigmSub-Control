@@ -1,8 +1,5 @@
 # ParadigmSub Control
 
-> [!WARNING]
-> **Do not install. This integration is still in development and is not ready for regular use.** The current release is for development testing.
-
 **AI disclosure** — This integration was developed with OpenAI Codex, an AI coding assistant, under the direction of CapnPicard.
 
 <img src="custom_components/paradigm_sub_control/brand/icon.png" width="88" height="88" alt="ParadigmSub Control icon">
